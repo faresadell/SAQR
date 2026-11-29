@@ -2,9 +2,19 @@ const CAPTCHA_ORIGIN = "https://challenges.cloudflare.com";
 const TILE_ORIGIN = "https://tile.openstreetmap.org"; // map tiles for the address picker (plain <img>, no script from outside)
 const MAP_ORIGIN = "https://www.openstreetmap.org"; // the OpenStreetMap embed that shows the driver on the customer's order page
 
+/** Google AdSense origins, allowed only on public pages (see src/lib/security/ads.ts). */
+const ADS = {
+  script: ["https://pagead2.googlesyndication.com", "https://partner.googleadservices.com", "https://tpc.googlesyndication.com"],
+  img: ["https://pagead2.googlesyndication.com", "https://tpc.googlesyndication.com"],
+  frame: ["https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com"],
+  connect: ["https://pagead2.googlesyndication.com", "https://ep1.adtrafficquality.google", "https://ep2.adtrafficquality.google"],
+};
+
 export interface CspOptions {
   nonce: string;
   isDev: boolean;
+  /** Allow Google AdSense (public pages only). Default off. */
+  ads?: boolean;
 }
 
 /**
@@ -13,15 +23,15 @@ export interface CspOptions {
  * - No framing (clickjacking), no plugins, no base-tag hijacking, forms post to self only.
  * - Development relaxes only what Next.js dev tooling needs.
  */
-export function buildCsp({ nonce, isDev }: CspOptions): string {
+export function buildCsp({ nonce, isDev, ads = false }: CspOptions): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(isDev ? ["'unsafe-eval'"] : [])],
+    "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(isDev ? ["'unsafe-eval'"] : []), ...(ads ? ADS.script : [])],
     "style-src": isDev ? ["'self'", "'unsafe-inline'"] : ["'self'", `'nonce-${nonce}'`],
-    "img-src": ["'self'", "data:", "blob:", TILE_ORIGIN],
+    "img-src": ["'self'", "data:", "blob:", TILE_ORIGIN, ...(ads ? ADS.img : [])],
     "font-src": ["'self'"],
-    "connect-src": ["'self'", CAPTCHA_ORIGIN, ...(isDev ? ["ws:", "wss:"] : [])],
-    "frame-src": [CAPTCHA_ORIGIN, MAP_ORIGIN], // the "not a robot" widget (Cloudflare Turnstile) and the OpenStreetMap embed are the only things we embed
+    "connect-src": ["'self'", CAPTCHA_ORIGIN, ...(isDev ? ["ws:", "wss:"] : []), ...(ads ? ADS.connect : [])],
+    "frame-src": [CAPTCHA_ORIGIN, MAP_ORIGIN, ...(ads ? ADS.frame : [])], // the "not a robot" widget (Cloudflare Turnstile) and the OpenStreetMap embed are the only things we embed
     "manifest-src": ["'self'"],
     "worker-src": ["'self'"],
     "object-src": ["'none'"],

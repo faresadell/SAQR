@@ -33,12 +33,14 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined; // the per-request CSP nonce the middleware sets
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-nonce") ?? undefined; // the per-request CSP nonce the middleware sets
+  const ads = requestHeaders.get("x-ads") === "1"; // public pages only: never in the admin, merchant, driver, account or checkout areas
   return (
     <html lang="ar" dir="rtl" className={`${cairo.variable} ${inter.variable}`}>
       <head>
-        {/* Google AdSense: loads the library only. No ad unit is placed yet, and the CSP does not yet allow ads to render. */}
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8268526700912387" crossOrigin="anonymous" nonce={nonce} />
+        {/* Google AdSense library, public pages only. No ad unit is placed yet. */}
+        {ads ? <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8268526700912387" crossOrigin="anonymous" nonce={nonce} /> : null}
       </head>
       <body>
         <ToastProvider>

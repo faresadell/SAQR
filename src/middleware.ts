@@ -1,12 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { adsAllowedOn } from "@/lib/security/ads";
 import { buildCsp } from "@/lib/security/csp";
 
 export function middleware(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
-  const csp = buildCsp({ nonce, isDev: process.env.NODE_ENV !== "production" });
+  const ads = adsAllowedOn(request.nextUrl.pathname);
+  const csp = buildCsp({ nonce, isDev: process.env.NODE_ENV !== "production", ads });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("x-ads", ads ? "1" : "0");
   requestHeaders.set("Content-Security-Policy", csp);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
