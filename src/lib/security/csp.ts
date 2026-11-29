@@ -5,9 +5,9 @@ const MAP_ORIGIN = "https://www.openstreetmap.org"; // the OpenStreetMap embed t
 /** Google AdSense origins, allowed only on public pages (see src/lib/security/ads.ts). */
 const ADS = {
   script: ["https://pagead2.googlesyndication.com", "https://partner.googleadservices.com", "https://tpc.googlesyndication.com"],
-  img: ["https://pagead2.googlesyndication.com", "https://tpc.googlesyndication.com"],
-  frame: ["https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com"],
-  connect: ["https://pagead2.googlesyndication.com", "https://ep1.adtrafficquality.google", "https://ep2.adtrafficquality.google"],
+  img: ["https://pagead2.googlesyndication.com", "https://tpc.googlesyndication.com", "https://*.adtrafficquality.google", "https://*.g.doubleclick.net", "https://www.google.com"],
+  frame: ["https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com", "https://*.adtrafficquality.google", "https://www.google.com"],
+  connect: ["https://pagead2.googlesyndication.com", "https://*.adtrafficquality.google", "https://*.g.doubleclick.net", "https://www.google.com"],
 };
 
 export interface CspOptions {

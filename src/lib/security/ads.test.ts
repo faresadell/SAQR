@@ -19,7 +19,7 @@ describe("buildCsp with ads", () => {
     expect(buildCsp({ nonce: "n", isDev: false })).not.toContain("googlesyndication");
     const csp = buildCsp({ nonce: "n", isDev: false, ads: true });
     expect(csp).toContain("frame-src https://challenges.cloudflare.com https://www.openstreetmap.org https://googleads.g.doubleclick.net");
-    expect(csp).toContain("https://ep1.adtrafficquality.google");
+    expect(csp).toContain("https://*.adtrafficquality.google");
     expect(csp).toContain("object-src 'none'");
   });
 });
