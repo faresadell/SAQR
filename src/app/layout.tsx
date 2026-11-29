@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cairo, Inter } from "next/font/google";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { ToastProvider } from "@/components/ui/toast";
+import { headers } from "next/headers";
 import { siteUrl } from "@/lib/site-url";
 import { CartProvider } from "@/features/cart/cart-provider";
 import "./globals.css";
@@ -31,9 +32,14 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined; // the per-request CSP nonce the middleware sets
   return (
     <html lang="ar" dir="rtl" className={`${cairo.variable} ${inter.variable}`}>
+      <head>
+        {/* Google AdSense: loads the library only. No ad unit is placed yet, and the CSP does not yet allow ads to render. */}
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8268526700912387" crossOrigin="anonymous" nonce={nonce} />
+      </head>
       <body>
         <ToastProvider>
           <CartProvider>{children}</CartProvider>
